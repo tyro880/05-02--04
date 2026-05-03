@@ -54,6 +54,7 @@
         <div class="filter-group">
           <label>排序方式</label>
           <select v-model="sortBy" @change="applyFilters">
+            <option value="viewing_time">看房时间</option>
             <option value="value_index">性价比</option>
             <option value="composite_score">综合得分</option>
             <option value="rent_price">租金</option>
@@ -104,15 +105,16 @@
 
     <div v-else class="cards-container">
       <div 
-        class="rental-card" 
-        v-for="rental in rentals" 
-        :key="rental.id"
-        :class="{
-          'perfect-match': rental.is_perfect_match,
-          'over-budget': rental.is_over_budget,
-          'selected': selectedRentals.has(rental.id)
-        }"
-      >
+          class="rental-card" 
+          v-for="rental in rentals" 
+          :key="rental.id"
+          :class="{
+            'perfect-match': rental.is_perfect_match,
+            'over-budget': rental.is_over_budget,
+            'selected': selectedRentals.has(rental.id),
+            'viewing-soon': isViewingSoon(rental)
+          }"
+        >
         <label class="checkbox-wrapper" v-if="compareMode">
           <input 
             type="checkbox" 
@@ -123,6 +125,44 @@
           />
           <span class="checkmark"></span>
         </label>
+        
+        <div class="status-dropdown" v-if="!compareMode">
+          <button 
+            class="status-btn" 
+            :class="getStatusClass(rental.status)"
+            @click.stop="toggleStatusDropdown(rental.id)"
+          >
+            {{ rental.status || '设置状态' }}
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div 
+            v-if="openStatusDropdownId === rental.id" 
+            class="status-dropdown-menu"
+            @click.stop
+          >
+            <button 
+              v-for="statusOption in statusOptions" 
+              :key="statusOption"
+              class="status-option"
+              :class="{ active: rental.status === statusOption }"
+              @click.stop="updateStatus(rental.id, statusOption)"
+            >
+              {{ statusOption }}
+            </button>
+            <button 
+              v-if="rental.status"
+              class="status-option clear-status"
+              @click.stop="updateStatus(rental.id, null)"
+            >
+              清除状态
+            </button>
+          </div>
+        </div>
+        
+        <div class="viewing-reminder" v-if="isViewingSoon(rental)">
+          📅 看房提醒
+        </div>
+        
         <div class="card-header" :class="{ 'compare-mode': compareMode }">
           <div class="header-top">
             <h2>{{ rental.community_name }}</h2>
@@ -261,11 +301,22 @@
             </div>
           </div>
         </div>
-        <div class="card-notes">
-          <button class="btn-notes" @click.stop="openNotesModal(rental)">
-            <span v-if="rental.notes">📝 {{ rental.notes }}</span>
-            <span v-else>➕ 添加备注</span>
+        <div class="viewing-info" v-if="rental.viewing_date || rental.viewing_time">
+          <button class="btn-viewing" @click.stop="openViewingModal(rental)">
+            📅 {{ formatViewingDateTime(rental) }}
           </button>
+        </div>
+        <div class="card-notes">
+          <div class="notes-actions">
+            <button class="btn-notes" @click.stop="openNotesModal(rental)">
+              <span v-if="rental.notes">📝 {{ rental.notes }}</span>
+              <span v-else>➕ 添加备注</span>
+            </button>
+            <button class="btn-viewing-edit" @click.stop="openViewingModal(rental)">
+              <span v-if="rental.viewing_date">✏️ 修改看房时间</span>
+              <span v-else>📅 设置看房时间</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -717,6 +768,44 @@
             </div>
 
             <div class="compare-section-divider"></div>
+            <div class="compare-section-divider">状态与日程</div>
+            <div class="compare-section-divider">状态与日程</div>
+
+            <div class="compare-row-label">房源状态</div>
+            <div class="compare-row-value">
+              <span 
+                v-if="selectedRentalsList()[0]?.status" 
+                :class="getCompareStatusClass(selectedRentalsList()[0]?.status)"
+              >
+                {{ selectedRentalsList()[0]?.status }}
+              </span>
+              <span v-else class="no-status">未设置</span>
+            </div>
+            <div class="compare-row-value">
+              <span 
+                v-if="selectedRentalsList()[1]?.status" 
+                :class="getCompareStatusClass(selectedRentalsList()[1]?.status)"
+              >
+                {{ selectedRentalsList()[1]?.status }}
+              </span>
+              <span v-else class="no-status">未设置</span>
+            </div>
+
+            <div class="compare-row-label">看房时间</div>
+            <div class="compare-row-value">
+              <span v-if="selectedRentalsList()[0]?.viewing_date || selectedRentalsList()[0]?.viewing_time">
+                📅 {{ formatViewingDateTime(selectedRentalsList()[0]) }}
+              </span>
+              <span v-else class="no-viewing">未设置</span>
+            </div>
+            <div class="compare-row-value">
+              <span v-if="selectedRentalsList()[1]?.viewing_date || selectedRentalsList()[1]?.viewing_time">
+                📅 {{ formatViewingDateTime(selectedRentalsList()[1]) }}
+              </span>
+              <span v-else class="no-viewing">未设置</span>
+            </div>
+
+            <div class="compare-section-divider"></div>
             <div class="compare-section-divider">备注</div>
             <div class="compare-section-divider">备注</div>
 
@@ -753,6 +842,39 @@
         <div class="notes-modal-footer">
           <button class="btn-cancel" @click="closeNotesModal">取消</button>
           <button class="btn-submit" @click="saveNotes" :disabled="!editingNotesRentalId">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="viewing-modal-overlay" v-if="showViewingModal" @click.self="closeViewingModal">
+      <div class="viewing-modal-content">
+        <div class="viewing-modal-header">
+          <h3>📅 看房日程</h3>
+          <button class="btn-close" @click="closeViewingModal">&times;</button>
+        </div>
+        <div class="viewing-modal-body">
+          <div class="form-group">
+            <label>看房日期</label>
+            <input
+              type="date"
+              v-model="viewingDate"
+            />
+          </div>
+          <div class="form-group">
+            <label>看房时间</label>
+            <input
+              type="time"
+              v-model="viewingTime"
+            />
+          </div>
+          <div v-if="viewingDate || viewingTime" class="viewing-preview">
+            <span>📅 已设置：{{ formatViewingDateTimePreview(viewingDate, viewingTime) }}</span>
+          </div>
+        </div>
+        <div class="viewing-modal-footer">
+          <button class="btn-cancel" @click="closeViewingModal">取消</button>
+          <button class="btn-clear" @click="clearViewingTime" :disabled="!editingViewingRentalId">清除</button>
+          <button class="btn-submit" @click="saveViewingTime" :disabled="!editingViewingRentalId">保存</button>
         </div>
       </div>
     </div>
@@ -796,6 +918,13 @@ const compareMode = ref(false);
 const showNotesModal = ref(false);
 const editingNotesRentalId = ref(null);
 const notesInput = ref('');
+const showViewingModal = ref(false);
+const editingViewingRentalId = ref(null);
+const viewingDate = ref('');
+const viewingTime = ref('');
+const openStatusDropdownId = ref(null);
+
+const statusOptions = ['已联系', '已看房', '待决定', '已放弃', '已预定'];
 
 const filters = ref({
   max_rent: null,
@@ -947,6 +1076,150 @@ const saveNotes = async () => {
     console.error('保存备注失败:', error);
     showToast('保存备注失败，请稍后重试', 'error');
   }
+};
+
+const getStatusClass = (status) => {
+  if (!status) return '';
+  switch (status) {
+    case '已联系': return 'status-contacted';
+    case '已看房': return 'status-viewed';
+    case '待决定': return 'status-pending';
+    case '已放弃': return 'status-denied';
+    case '已预定': return 'status-booked';
+    default: return '';
+  }
+};
+
+const getCompareStatusClass = (status) => {
+  if (!status) return '';
+  switch (status) {
+    case '已联系': return 'compare-status-contacted';
+    case '已看房': return 'compare-status-viewed';
+    case '待决定': return 'compare-status-pending';
+    case '已放弃': return 'compare-status-denied';
+    case '已预定': return 'compare-status-booked';
+    default: return '';
+  }
+};
+
+const toggleStatusDropdown = (rentalId) => {
+  if (openStatusDropdownId.value === rentalId) {
+    openStatusDropdownId.value = null;
+  } else {
+    openStatusDropdownId.value = rentalId;
+  }
+};
+
+const updateStatus = async (rentalId, status) => {
+  try {
+    const response = await axios.put(`/api/rentals/${rentalId}/status`, {
+      status
+    });
+    if (response.data.success) {
+      openStatusDropdownId.value = null;
+      showToast(status ? `状态已更新为：${status}` : '状态已清除', 'success');
+      fetchRentals();
+    }
+  } catch (error) {
+    console.error('更新状态失败:', error);
+    showToast('更新状态失败，请稍后重试', 'error');
+  }
+};
+
+const openViewingModal = (rental) => {
+  editingViewingRentalId.value = rental.id;
+  viewingDate.value = rental.viewing_date || '';
+  viewingTime.value = rental.viewing_time || '';
+  showViewingModal.value = true;
+};
+
+const closeViewingModal = () => {
+  showViewingModal.value = false;
+  editingViewingRentalId.value = null;
+  viewingDate.value = '';
+  viewingTime.value = '';
+};
+
+const saveViewingTime = async () => {
+  if (!editingViewingRentalId.value) return;
+  
+  try {
+    const response = await axios.put(`/api/rentals/${editingViewingRentalId.value}/viewing`, {
+      viewing_date: viewingDate.value || null,
+      viewing_time: viewingTime.value || null
+    });
+    if (response.data.success) {
+      showToast('看房时间保存成功！', 'success');
+      closeViewingModal();
+      fetchRentals();
+    }
+  } catch (error) {
+    console.error('保存看房时间失败:', error);
+    showToast('保存看房时间失败，请稍后重试', 'error');
+  }
+};
+
+const clearViewingTime = async () => {
+  if (!editingViewingRentalId.value) return;
+  
+  try {
+    const response = await axios.put(`/api/rentals/${editingViewingRentalId.value}/viewing`, {
+      viewing_date: null,
+      viewing_time: null
+    });
+    if (response.data.success) {
+      showToast('看房时间已清除', 'success');
+      closeViewingModal();
+      fetchRentals();
+    }
+  } catch (error) {
+    console.error('清除看房时间失败:', error);
+    showToast('清除看房时间失败，请稍后重试', 'error');
+  }
+};
+
+const formatViewingDateTime = (rental) => {
+  if (!rental) return '';
+  const date = rental.viewing_date;
+  const time = rental.viewing_time;
+  
+  if (date && time) {
+    return `${date} ${time}`;
+  } else if (date) {
+    return date;
+  } else if (time) {
+    return time;
+  }
+  return '';
+};
+
+const formatViewingDateTimePreview = (date, time) => {
+  if (date && time) {
+    return `${date} ${time}`;
+  } else if (date) {
+    return date;
+  } else if (time) {
+    return time;
+  }
+  return '';
+};
+
+const isViewingSoon = (rental) => {
+  if (!rental || !rental.viewing_date) return false;
+  
+  const now = new Date();
+  const viewingDateStr = rental.viewing_date;
+  let viewingDateTime = new Date(viewingDateStr);
+  
+  if (rental.viewing_time) {
+    const [hours, minutes] = rental.viewing_time.split(':').map(Number);
+    viewingDateTime.setHours(hours, minutes, 0, 0);
+  } else {
+    viewingDateTime.setHours(0, 0, 0, 0);
+  }
+  
+  const diffHours = (viewingDateTime - now) / (1000 * 60 * 60);
+  return diffHours > 0 && diffHours <= 48;
 };
 
 const isValueSignificantlyDifferent = (val1, val2, type) => {

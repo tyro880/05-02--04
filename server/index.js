@@ -27,6 +27,8 @@ const calculateRealMonthlyExpense = (rental) => {
   return rent + property + internet + utility + commute;
 };
 
+const STATUS_OPTIONS = ['已联系', '已看房', '待决定', '已放弃', '已预定'];
+
 const mockData = [
   {
     id: uuidv4(),
@@ -48,7 +50,10 @@ const mockData = [
       commute: 3,
       quietness: 4
     },
-    notes: ''
+    notes: '',
+    status: null,
+    viewing_date: null,
+    viewing_time: null
   },
   {
     id: uuidv4(),
@@ -70,7 +75,10 @@ const mockData = [
       commute: 4,
       quietness: 3
     },
-    notes: ''
+    notes: '',
+    status: null,
+    viewing_date: null,
+    viewing_time: null
   },
   {
     id: uuidv4(),
@@ -92,7 +100,10 @@ const mockData = [
       commute: 5,
       quietness: 4
     },
-    notes: ''
+    notes: '',
+    status: null,
+    viewing_date: null,
+    viewing_time: null
   },
   {
     id: uuidv4(),
@@ -114,7 +125,10 @@ const mockData = [
       commute: 2,
       quietness: 5
     },
-    notes: ''
+    notes: '',
+    status: null,
+    viewing_date: null,
+    viewing_time: null
   }
 ];
 
@@ -204,7 +218,46 @@ app.get('/api/rentals', (req, res) => {
       };
     });
 
+    const getViewingDateTime = (rental) => {
+      if (!rental.viewing_date) return null;
+      const dateStr = rental.viewing_date;
+      let dateTime = new Date(dateStr);
+      
+      if (rental.viewing_time) {
+        const [hours, minutes] = rental.viewing_time.split(':').map(Number);
+        dateTime.setHours(hours, minutes, 0, 0);
+      } else {
+        dateTime.setHours(0, 0, 0, 0);
+      }
+      
+      return dateTime;
+    };
+
     const sorted = [...processed].sort((a, b) => {
+      if (sort_by === 'viewing_time') {
+        const aDate = getViewingDateTime(a);
+        const bDate = getViewingDateTime(b);
+        const now = new Date();
+        
+        if (aDate && bDate) {
+          const aIsPast = aDate < now;
+          const bIsPast = bDate < now;
+          
+          if (aIsPast && !bIsPast) return 1;
+          if (!aIsPast && bIsPast) return -1;
+          
+          if (!aIsPast && !bIsPast) {
+            return aDate - bDate;
+          }
+          
+          return bDate - aDate;
+        }
+        
+        if (aDate) return -1;
+        if (bDate) return 1;
+        return 0;
+      }
+      
       if (a.is_perfect_match && !b.is_perfect_match) return -1;
       if (!a.is_perfect_match && b.is_perfect_match) return 1;
       
@@ -279,7 +332,10 @@ app.post('/api/rentals', (req, res) => {
         commute: 0,
         quietness: 0
       },
-      notes: ''
+      notes: '',
+      status: null,
+      viewing_date: null,
+      viewing_time: null
     };
 
     const rentals = loadData();
@@ -358,6 +414,51 @@ app.get('/api/rentals/:id', (req, res) => {
   }
 });
 
+app.put('/api/rentals/:id/status', (req, res) => {
+  try {
+    const { status } = req.body;
+    
+    if (status !== null && status !== undefined && !STATUS_OPTIONS.includes(status)) {
+      return res.status(400).json({ success: false, message: '无效的状态值' });
+    }
+
+    const rentals = loadData();
+    const index = rentals.findIndex(r => r.id === req.params.id);
+    
+    if (index === -1) {
+      return res.status(404).json({ success: false, message: '房源不存在' });
+    }
+
+    rentals[index].status = status || null;
+
+    saveData(rentals);
+    res.json({ success: true, data: rentals[index], message: '状态更新成功' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: '更新状态失败', error: error.message });
+  }
+});
+
+app.put('/api/rentals/:id/viewing', (req, res) => {
+  try {
+    const { viewing_date, viewing_time } = req.body;
+
+    const rentals = loadData();
+    const index = rentals.findIndex(r => r.id === req.params.id);
+    
+    if (index === -1) {
+      return res.status(404).json({ success: false, message: '房源不存在' });
+    }
+
+    rentals[index].viewing_date = viewing_date || null;
+    rentals[index].viewing_time = viewing_time || null;
+
+    saveData(rentals);
+    res.json({ success: true, data: rentals[index], message: '看房时间更新成功' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: '更新看房时间失败', error: error.message });
+  }
+});
+
 app.delete('/api/rentals/:id', (req, res) => {
   try {
     const rentals = loadData();
@@ -372,6 +473,10 @@ app.delete('/api/rentals/:id', (req, res) => {
   } catch (error) {
     res.status(500).json({ success: false, message: '删除房源失败', error: error.message });
   }
+});
+
+app.get('/api/status-options', (req, res) => {
+  res.json({ success: true, data: STATUS_OPTIONS });
 });
 
 app.listen(PORT, () => {

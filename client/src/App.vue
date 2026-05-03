@@ -5,9 +5,79 @@
       <p>轻松管理你的看房记录，找到心仪的家</p>
     </div>
 
+    <div class="filter-section">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label>预算上限（元/月）</label>
+          <input
+            type="number"
+            v-model.number="filters.max_rent"
+            placeholder="不限"
+            min="0"
+            @input="applyFilters"
+          />
+        </div>
+        <div class="filter-group">
+          <label>面积下限（㎡）</label>
+          <input
+            type="number"
+            v-model.number="filters.min_area"
+            placeholder="不限"
+            min="0"
+            step="0.1"
+            @input="applyFilters"
+          />
+        </div>
+        <div class="filter-group">
+          <label>通勤上限（分钟）</label>
+          <input
+            type="number"
+            v-model.number="filters.max_commute"
+            placeholder="不限"
+            min="0"
+            @input="applyFilters"
+          />
+        </div>
+        <div class="filter-group">
+          <label>朝向偏好</label>
+          <select v-model="filters.orientation" @change="applyFilters">
+            <option value="">不限</option>
+            <option value="朝南">朝南</option>
+            <option value="朝北">朝北</option>
+            <option value="朝东">朝东</option>
+            <option value="朝西">朝西</option>
+            <option value="南北通透">南北通透</option>
+            <option value="东南">东南</option>
+            <option value="西南">西南</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>排序方式</label>
+          <select v-model="sortBy" @change="applyFilters">
+            <option value="value_index">性价比</option>
+            <option value="rent_price">租金</option>
+            <option value="area">面积</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>排序顺序</label>
+          <select v-model="sortOrder" @change="applyFilters">
+            <option value="desc">降序</option>
+            <option value="asc">升序</option>
+          </select>
+        </div>
+        <button class="btn-reset" @click="resetFilters">
+          🔄 重置
+        </button>
+      </div>
+    </div>
+
     <div class="action-bar">
       <div class="stats">
         共 <strong>{{ rentals.length }}</strong> 个房源
+        <span v-if="filters.max_rent || filters.min_area || filters.max_commute || filters.orientation" class="filter-active">
+          （已筛选）
+        </span>
       </div>
       <button class="btn-add" @click="showModal = true">
         ➕ 新增房源
@@ -24,12 +94,32 @@
     </div>
 
     <div v-else class="cards-container">
-      <div class="rental-card" v-for="rental in rentals" :key="rental.id">
+      <div 
+        class="rental-card" 
+        v-for="rental in rentals" 
+        :key="rental.id"
+        :class="{
+          'perfect-match': rental.is_perfect_match,
+          'over-budget': rental.is_over_budget
+        }"
+      >
         <div class="card-header">
-          <h2>{{ rental.community_name }}</h2>
-          <div class="price">
-            ¥{{ rental.rent_price }}
-            <span>/月</span>
+          <div class="header-top">
+            <h2>{{ rental.community_name }}</h2>
+            <div class="price">
+              ¥{{ rental.rent_price }}
+              <span>/月</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="meta-item">
+              <span class="meta-label">性价比</span>
+              <span class="meta-value highlight">{{ rental.value_index }}</span>
+            </span>
+            <span class="meta-item" v-if="rental.composite_score > 0">
+              <span class="meta-label">综合评分</span>
+              <span class="meta-value">{{ rental.composite_score }} 星</span>
+            </span>
           </div>
         </div>
         <div class="card-body">
@@ -54,6 +144,71 @@
           <div class="info-row" v-if="rental.landlord_contact">
             <span class="label">房东联系方式</span>
             <span class="value">{{ rental.landlord_contact }}</span>
+          </div>
+        </div>
+        <div class="card-ratings">
+          <h4>我的评分</h4>
+          <div class="ratings-grid">
+            <div class="rating-item">
+              <span class="rating-label">租金</span>
+              <div class="star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="star"
+                  :class="{ active: i <= (rental.ratings?.rent || 0) }"
+                  @click="updateRating(rental.id, 'rent', i)"
+                >★</span>
+              </div>
+            </div>
+            <div class="rating-item">
+              <span class="rating-label">面积</span>
+              <div class="star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="star"
+                  :class="{ active: i <= (rental.ratings?.area || 0) }"
+                  @click="updateRating(rental.id, 'area', i)"
+                >★</span>
+              </div>
+            </div>
+            <div class="rating-item">
+              <span class="rating-label">采光</span>
+              <div class="star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="star"
+                  :class="{ active: i <= (rental.ratings?.lighting || 0) }"
+                  @click="updateRating(rental.id, 'lighting', i)"
+                >★</span>
+              </div>
+            </div>
+            <div class="rating-item">
+              <span class="rating-label">通勤</span>
+              <div class="star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="star"
+                  :class="{ active: i <= (rental.ratings?.commute || 0) }"
+                  @click="updateRating(rental.id, 'commute', i)"
+                >★</span>
+              </div>
+            </div>
+            <div class="rating-item">
+              <span class="rating-label">安静</span>
+              <div class="star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="star"
+                  :class="{ active: i <= (rental.ratings?.quietness || 0) }"
+                  @click="updateRating(rental.id, 'quietness', i)"
+                >★</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -175,6 +330,16 @@ const loading = ref(true);
 const showModal = ref(false);
 const submitting = ref(false);
 
+const filters = ref({
+  max_rent: null,
+  min_area: null,
+  max_commute: null,
+  orientation: ''
+});
+
+const sortBy = ref('value_index');
+const sortOrder = ref('desc');
+
 const form = ref({
   community_name: '',
   rent_price: null,
@@ -192,6 +357,7 @@ const toast = ref({
 });
 
 let toastTimer = null;
+let filterTimer = null;
 
 const showToast = (message, type = 'success') => {
   if (toastTimer) clearTimeout(toastTimer);
@@ -204,7 +370,16 @@ const showToast = (message, type = 'success') => {
 const fetchRentals = async () => {
   try {
     loading.value = true;
-    const response = await axios.get('/api/rentals');
+    const params = {};
+    
+    if (filters.value.max_rent) params.max_rent = filters.value.max_rent;
+    if (filters.value.min_area) params.min_area = filters.value.min_area;
+    if (filters.value.max_commute) params.max_commute = filters.value.max_commute;
+    if (filters.value.orientation) params.orientation = filters.value.orientation;
+    if (sortBy.value) params.sort_by = sortBy.value;
+    if (sortOrder.value) params.sort_order = sortOrder.value;
+
+    const response = await axios.get('/api/rentals', { params });
     if (response.data.success) {
       rentals.value = response.data.data;
     }
@@ -213,6 +388,53 @@ const fetchRentals = async () => {
     showToast('获取房源数据失败，请检查后端服务', 'error');
   } finally {
     loading.value = false;
+  }
+};
+
+const applyFilters = () => {
+  if (filterTimer) clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => {
+    fetchRentals();
+  }, 300);
+};
+
+const resetFilters = () => {
+  filters.value = {
+    max_rent: null,
+    min_area: null,
+    max_commute: null,
+    orientation: ''
+  };
+  sortBy.value = 'value_index';
+  sortOrder.value = 'desc';
+  fetchRentals();
+};
+
+const updateRating = async (rentalId, category, stars) => {
+  try {
+    const rental = rentals.value.find(r => r.id === rentalId);
+    if (!rental) return;
+
+    const currentRating = rental.ratings?.[category] || 0;
+    const newRating = currentRating === stars ? 0 : stars;
+
+    const ratings = {
+      rent: rental.ratings?.rent || 0,
+      area: rental.ratings?.area || 0,
+      lighting: rental.ratings?.lighting || 0,
+      commute: rental.ratings?.commute || 0,
+      quietness: rental.ratings?.quietness || 0,
+      [category]: newRating
+    };
+
+    const response = await axios.put(`/api/rentals/${rentalId}/ratings`, ratings);
+    if (response.data.success) {
+      showToast('评分更新成功！', 'success');
+      fetchRentals();
+    }
+  } catch (error) {
+    console.error('更新评分失败:', error);
+    showToast('更新评分失败，请稍后重试', 'error');
   }
 };
 

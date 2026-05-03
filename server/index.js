@@ -29,7 +29,8 @@ const mockData = [
       lighting: 5,
       commute: 3,
       quietness: 4
-    }
+    },
+    notes: ''
   },
   {
     id: uuidv4(),
@@ -47,7 +48,8 @@ const mockData = [
       lighting: 2,
       commute: 4,
       quietness: 3
-    }
+    },
+    notes: ''
   },
   {
     id: uuidv4(),
@@ -65,7 +67,8 @@ const mockData = [
       lighting: 5,
       commute: 5,
       quietness: 4
-    }
+    },
+    notes: ''
   },
   {
     id: uuidv4(),
@@ -83,7 +86,8 @@ const mockData = [
       lighting: 4,
       commute: 2,
       quietness: 5
-    }
+    },
+    notes: ''
   }
 ];
 
@@ -237,7 +241,8 @@ app.post('/api/rentals', (req, res) => {
         lighting: 0,
         commute: 0,
         quietness: 0
-      }
+      },
+      notes: ''
     };
 
     const rentals = loadData();
@@ -279,6 +284,26 @@ app.put('/api/rentals/:id/ratings', (req, res) => {
     res.json({ success: true, data: rentals[index], message: '评分更新成功' });
   } catch (error) {
     res.status(500).json({ success: false, message: '更新评分失败', error: error.message });
+  }
+});
+
+app.put('/api/rentals/:id/notes', (req, res) => {
+  try {
+    const { notes } = req.body;
+    
+    const rentals = loadData();
+    const index = rentals.findIndex(r => r.id === req.params.id);
+    
+    if (index === -1) {
+      return res.status(404).json({ success: false, message: '房源不存在' });
+    }
+
+    rentals[index].notes = notes || '';
+
+    saveData(rentals);
+    res.json({ success: true, data: rentals[index], message: '备注更新成功' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: '更新备注失败', error: error.message });
   }
 });
 

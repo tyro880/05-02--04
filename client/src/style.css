@@ -96,6 +96,34 @@ body {
   box-shadow: 0 6px 20px rgba(245, 87, 108, 0.5);
 }
 
+.btn-compare-toggle {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  height: 42px;
+}
+
+.btn-compare-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+}
+
+.btn-compare-toggle.active {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+}
+
+.btn-compare-toggle.active:hover {
+  box-shadow: 0 6px 20px rgba(255, 152, 0, 0.5);
+}
+
 .action-bar {
   display: flex;
   justify-content: space-between;
@@ -263,6 +291,9 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 10px;
+}
+
+.card-header.compare-mode .header-top {
   padding-left: 32px;
 }
 
@@ -394,7 +425,7 @@ body {
   font-size: 1.2rem;
   cursor: pointer;
   color: #e0e0e0;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.4s ease-in-out;
   user-select: none;
   position: relative;
   display: inline-block;
@@ -410,12 +441,12 @@ body {
   left: 0;
   color: #ffc107;
   opacity: 0;
-  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.4s ease-in-out;
   text-shadow: 0 0 8px rgba(255, 193, 7, 0.4);
 }
 
 .star:hover {
-  transform: scale(1.1);
+  transform: scale(1.05);
   color: #ffe082;
   text-shadow: 0 0 8px rgba(255, 224, 130, 0.5);
   z-index: 1;
@@ -430,7 +461,7 @@ body {
 }
 
 .star.active:hover {
-  transform: scale(1.1);
+  transform: scale(1.05);
 }
 
 .star.active:hover::before {
@@ -465,6 +496,149 @@ body {
 
 .star-rating:not(:hover) .star.active::before {
   opacity: 1;
+}
+
+.card-notes {
+  padding: 12px 20px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+}
+
+.btn-notes {
+  width: 100%;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border: 1px dashed #64b5f6;
+  border-radius: 10px;
+  color: #1565c0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.btn-notes:hover {
+  background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+  border-style: solid;
+}
+
+.btn-notes span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notes-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.notes-modal-content {
+  background: white;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.notes-modal-header {
+  padding: 20px 25px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notes-modal-header h3 {
+  font-size: 1.2rem;
+  color: #333;
+  margin: 0;
+}
+
+.notes-modal-body {
+  padding: 25px;
+}
+
+.notes-modal-body textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 120px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.notes-modal-body textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.char-count {
+  text-align: right;
+  font-size: 0.8rem;
+  color: #999;
+  margin-top: 8px;
+}
+
+.notes-modal-footer {
+  padding: 15px 25px 25px;
+  display: flex;
+  gap: 15px;
+}
+
+.notes-modal-footer .btn-cancel {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  background: white;
+  color: #666;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.notes-modal-footer .btn-cancel:hover {
+  background: #f5f5f5;
+}
+
+.notes-modal-footer .btn-submit {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.notes-modal-footer .btn-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.notes-modal-footer .btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .modal-overlay {
@@ -919,6 +1093,24 @@ body {
 
 .mini-star.active {
   color: #ffc107;
+}
+
+.compare-notes {
+  align-items: flex-start !important;
+  text-align: left !important;
+  padding: 16px 20px !important;
+}
+
+.compare-notes span {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.compare-notes .no-notes {
+  color: #999;
+  font-style: italic;
 }
 
 .compare-grid .compare-column-header:first-child {

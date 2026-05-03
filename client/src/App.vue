@@ -70,6 +70,14 @@
         <button class="btn-reset" @click="resetFilters">
           🔄 重置
         </button>
+        <button 
+          class="btn-compare-toggle" 
+          :class="{ active: compareMode }"
+          @click="toggleCompareMode"
+        >
+          <span v-if="!compareMode">⚖️ 对比</span>
+          <span v-else>✕ 退出对比</span>
+        </button>
       </div>
     </div>
 
@@ -105,7 +113,7 @@
           'selected': selectedRentals.has(rental.id)
         }"
       >
-        <label class="checkbox-wrapper">
+        <label class="checkbox-wrapper" v-if="compareMode">
           <input 
             type="checkbox" 
             class="card-checkbox"
@@ -115,7 +123,7 @@
           />
           <span class="checkmark"></span>
         </label>
-        <div class="card-header">
+        <div class="card-header" :class="{ 'compare-mode': compareMode }">
           <div class="header-top">
             <h2>{{ rental.community_name }}</h2>
             <div class="price">
@@ -222,6 +230,12 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="card-notes">
+          <button class="btn-notes" @click.stop="openNotesModal(rental)">
+            <span v-if="rental.notes">📝 {{ rental.notes }}</span>
+            <span v-else>➕ 添加备注</span>
+          </button>
         </div>
       </div>
     </div>
@@ -594,12 +608,49 @@
                 >★</span>
               </div>
             </div>
+
+            <div class="compare-section-divider"></div>
+            <div class="compare-section-divider">备注</div>
+            <div class="compare-section-divider">备注</div>
+
+            <div class="compare-row-label">看房备注</div>
+            <div class="compare-row-value compare-notes">
+              <span v-if="selectedRentalsList()[0]?.notes">{{ selectedRentalsList()[0]?.notes }}</span>
+              <span v-else class="no-notes">暂无备注</span>
+            </div>
+            <div class="compare-row-value compare-notes">
+              <span v-if="selectedRentalsList()[1]?.notes">{{ selectedRentalsList()[1]?.notes }}</span>
+              <span v-else class="no-notes">暂无备注</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div v-if="selectedRentals.size > 0" class="compare-bar">
+    <div class="notes-modal-overlay" v-if="showNotesModal" @click.self="closeNotesModal">
+      <div class="notes-modal-content">
+        <div class="notes-modal-header">
+          <h3>📝 备注</h3>
+          <button class="btn-close" @click="closeNotesModal">&times;</button>
+        </div>
+        <div class="notes-modal-body">
+          <textarea
+            v-model="notesInput"
+            placeholder="输入备注，比如：房东人很好、隔壁装修很吵..."
+            rows="4"
+            maxlength="200"
+            autofocus
+          ></textarea>
+          <div class="char-count">{{ notesInput.length }}/200</div>
+        </div>
+        <div class="notes-modal-footer">
+          <button class="btn-cancel" @click="closeNotesModal">取消</button>
+          <button class="btn-submit" @click="saveNotes" :disabled="!editingNotesRentalId">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="compareMode && selectedRentals.size > 0" class="compare-bar">
       <div class="compare-info">
         <span>已选择 <strong>{{ selectedRentals.size }}</strong> 个房源</span>
         <span v-if="selectedRentals.size < 2" class="compare-hint">（请再选择 {{ 2 - selectedRentals.size }} 个进行对比）</span>
@@ -634,6 +685,10 @@ const showModal = ref(false);
 const submitting = ref(false);
 const selectedRentals = ref(new Set());
 const showCompareModal = ref(false);
+const compareMode = ref(false);
+const showNotesModal = ref(false);
+const editingNotesRentalId = ref(null);
+const notesInput = ref('');
 
 const filters = ref({
   max_rent: null,
@@ -733,6 +788,13 @@ const clearSelection = () => {
   selectedRentals.value = new Set();
 };
 
+const toggleCompareMode = () => {
+  compareMode.value = !compareMode.value;
+  if (!compareMode.value) {
+    clearSelection();
+  }
+};
+
 const selectedRentalsList = () => {
   return rentals.value.filter(r => selectedRentals.value.has(r.id));
 };
@@ -745,6 +807,36 @@ const openCompareModal = () => {
 
 const closeCompareModal = () => {
   showCompareModal.value = false;
+};
+
+const openNotesModal = (rental) => {
+  editingNotesRentalId.value = rental.id;
+  notesInput.value = rental.notes || '';
+  showNotesModal.value = true;
+};
+
+const closeNotesModal = () => {
+  showNotesModal.value = false;
+  editingNotesRentalId.value = null;
+  notesInput.value = '';
+};
+
+const saveNotes = async () => {
+  if (!editingNotesRentalId.value) return;
+  
+  try {
+    const response = await axios.put(`/api/rentals/${editingNotesRentalId.value}/notes`, {
+      notes: notesInput.value.trim()
+    });
+    if (response.data.success) {
+      showToast('备注保存成功！', 'success');
+      closeNotesModal();
+      fetchRentals();
+    }
+  } catch (error) {
+    console.error('保存备注失败:', error);
+    showToast('保存备注失败，请稍后重试', 'error');
+  }
 };
 
 const isValueSignificantlyDifferent = (val1, val2, type) => {

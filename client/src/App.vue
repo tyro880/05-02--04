@@ -102,14 +102,14 @@
         :class="{
           'perfect-match': rental.is_perfect_match,
           'over-budget': rental.is_over_budget,
-          'selected': selectedRentals.value.has(rental.id)
+          'selected': selectedRentals.has(rental.id)
         }"
       >
         <label class="checkbox-wrapper">
           <input 
             type="checkbox" 
             class="card-checkbox"
-            :checked="selectedRentals.value.has(rental.id)"
+            :checked="selectedRentals.has(rental.id)"
             @change="toggleSelection(rental.id)"
             @click.stop
           />
@@ -169,7 +169,7 @@
                   :key="i"
                   class="star"
                   :class="{ active: i <= (rental.ratings?.rent || 0) }"
-                  @click="updateRating(rental.id, 'rent', i)"
+                  @click.stop="updateRating(rental.id, 'rent', i)"
                 >★</span>
               </div>
             </div>
@@ -181,7 +181,7 @@
                   :key="i"
                   class="star"
                   :class="{ active: i <= (rental.ratings?.area || 0) }"
-                  @click="updateRating(rental.id, 'area', i)"
+                  @click.stop="updateRating(rental.id, 'area', i)"
                 >★</span>
               </div>
             </div>
@@ -193,7 +193,7 @@
                   :key="i"
                   class="star"
                   :class="{ active: i <= (rental.ratings?.lighting || 0) }"
-                  @click="updateRating(rental.id, 'lighting', i)"
+                  @click.stop="updateRating(rental.id, 'lighting', i)"
                 >★</span>
               </div>
             </div>
@@ -205,7 +205,7 @@
                   :key="i"
                   class="star"
                   :class="{ active: i <= (rental.ratings?.commute || 0) }"
-                  @click="updateRating(rental.id, 'commute', i)"
+                  @click.stop="updateRating(rental.id, 'commute', i)"
                 >★</span>
               </div>
             </div>
@@ -217,7 +217,7 @@
                   :key="i"
                   class="star"
                   :class="{ active: i <= (rental.ratings?.quietness || 0) }"
-                  @click="updateRating(rental.id, 'quietness', i)"
+                  @click.stop="updateRating(rental.id, 'quietness', i)"
                 >★</span>
               </div>
             </div>

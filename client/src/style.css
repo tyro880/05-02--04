@@ -190,9 +190,9 @@ body {
 
 .checkbox-wrapper {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 10;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -208,42 +208,61 @@ body {
 }
 
 .checkmark {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   background: rgba(255, 255, 255, 0.95);
   border: 2px solid #e0e0e0;
-  border-radius: 6px;
+  border-radius: 8px;
   position: relative;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(4px);
 }
 
 .checkbox-wrapper:hover .checkmark {
-  border-color: #ff9800;
-  transform: scale(1.1);
+  border-color: #667eea;
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
 .card-checkbox:checked ~ .checkmark {
-  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-  border-color: #ff9800;
-  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
 .checkmark::after {
   content: '';
   position: absolute;
   display: none;
-  left: 7px;
-  top: 3px;
-  width: 6px;
-  height: 12px;
+  left: 8px;
+  top: 4px;
+  width: 7px;
+  height: 13px;
   border: solid white;
-  border-width: 0 2px 2px 0;
+  border-width: 0 2.5px 2.5px 0;
   transform: rotate(45deg);
+  transition: all 0.3s ease;
 }
 
 .card-checkbox:checked ~ .checkmark::after {
   display: block;
+  animation: checkmarkPop 0.3s ease-out;
+}
+
+@keyframes checkmarkPop {
+  0% {
+    transform: rotate(45deg) scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: rotate(45deg) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(45deg) scale(1);
+    opacity: 1;
+  }
 }
 
 .card-header {
@@ -383,19 +402,16 @@ body {
   position: relative;
 }
 
-.star-rating:hover .star {
-  color: #ffd54f;
-}
-
 .star {
   font-size: 1.2rem;
   cursor: pointer;
   color: #ddd;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.3s ease;
   user-select: none;
   position: relative;
   display: inline-block;
   transform-origin: center;
+  text-shadow: none;
 }
 
 .star::before {
@@ -405,24 +421,19 @@ body {
   left: 0;
   color: #ffc107;
   opacity: 0;
-  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.3s ease;
+  text-shadow: 0 0 6px rgba(255, 193, 7, 0.3);
 }
 
 .star:hover {
-  transform: scale(1.2);
+  transform: scale(1.1);
   color: #ffd54f;
-  text-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
+  text-shadow: 0 0 6px rgba(255, 213, 79, 0.4);
   z-index: 1;
 }
 
-.star-rating:hover .star:hover ~ .star {
-  color: #ddd;
-  transform: scale(1);
-}
-
 .star.active {
-  color: #ffc107;
-  text-shadow: 0 0 8px rgba(255, 193, 7, 0.4);
+  color: #ddd;
 }
 
 .star.active::before {
@@ -430,17 +441,33 @@ body {
 }
 
 .star.active:hover {
-  transform: scale(1.2);
-  text-shadow: 0 0 12px rgba(255, 193, 7, 0.6);
+  transform: scale(1.1);
 }
 
-.star-rating:not(:hover) .star.active {
+.star.active:hover::before {
+  text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+}
+
+.star-rating:hover .star {
+  color: #ffd54f;
+}
+
+.star-rating:hover .star.active {
+  color: #ddd;
+}
+
+.star-rating:hover .star.active::before {
+  opacity: 1;
+}
+
+.star-rating:hover .star:hover ~ .star {
+  color: #ddd;
   transform: scale(1);
-  color: #ffc107;
+  text-shadow: none;
 }
 
-.star-rating:not(:hover) .star.active:hover {
-  transform: scale(1.2);
+.star-rating:hover .star:hover ~ .star.active::before {
+  opacity: 0;
 }
 
 .modal-overlay {

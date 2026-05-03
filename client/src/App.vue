@@ -55,6 +55,7 @@
           <label>排序方式</label>
           <select v-model="sortBy" @change="applyFilters">
             <option value="value_index">性价比</option>
+            <option value="composite_score">综合得分</option>
             <option value="rent_price">租金</option>
             <option value="area">面积</option>
           </select>

@@ -123,6 +123,10 @@ const calculateValueIndex = (rental) => {
 const checkPerfectMatch = (rental, filters) => {
   const { max_rent, min_area, max_commute, orientation } = filters;
   
+  const hasAnyFilter = max_rent !== null || min_area !== null || max_commute !== null || orientation !== null;
+  
+  if (!hasAnyFilter) return false;
+  
   if (max_rent && rental.rent_price > max_rent) return false;
   if (min_area && rental.area < min_area) return false;
   if (max_commute && rental.commute_minutes && rental.commute_minutes > max_commute) return false;
@@ -174,6 +178,8 @@ app.get('/api/rentals', (req, res) => {
         comparison = a.rent_price - b.rent_price;
       } else if (sort_by === 'area') {
         comparison = a.area - b.area;
+      } else if (sort_by === 'composite_score') {
+        comparison = a.composite_score - b.composite_score;
       } else {
         comparison = new Date(b.created_at) - new Date(a.created_at);
       }

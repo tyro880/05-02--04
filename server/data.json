@@ -8,6 +8,9 @@
     "orientation": "朝北",
     "commute_minutes": 89,
     "landlord_contact": "16723444456",
+    "property_fee": 150,
+    "internet_fee": 40,
+    "utility_estimate": 100,
     "created_at": "2026-05-03T01:17:16.998Z",
     "ratings": {
       "rent": 4,
@@ -26,10 +29,13 @@
     "orientation": "朝南",
     "commute_minutes": 25,
     "landlord_contact": "13800138001",
+    "property_fee": 200,
+    "internet_fee": 50,
+    "utility_estimate": 150,
     "created_at": "2026-05-03T01:09:24.589Z",
     "ratings": {
       "rent": 5,
-      "area": 2,
+      "area": 5,
       "lighting": 5,
       "commute": 5,
       "quietness": 4
@@ -44,10 +50,13 @@
     "orientation": "朝北",
     "commute_minutes": 18,
     "landlord_contact": "13900139002",
+    "property_fee": 250,
+    "internet_fee": 60,
+    "utility_estimate": 180,
     "created_at": "2026-05-03T01:09:24.589Z",
     "ratings": {
       "rent": 5,
-      "area": 1,
+      "area": 2,
       "lighting": 5,
       "commute": 5,
       "quietness": 4
@@ -63,11 +72,14 @@
     "orientation": "南北通透",
     "commute_minutes": 10,
     "landlord_contact": "13700137003",
+    "property_fee": 300,
+    "internet_fee": 80,
+    "utility_estimate": 200,
     "created_at": "2026-05-03T01:09:24.589Z",
     "ratings": {
       "rent": 4,
-      "area": 5,
-      "lighting": 3,
+      "area": 3,
+      "lighting": 4,
       "commute": 5,
       "quietness": 4
     }
@@ -81,6 +93,9 @@
     "orientation": "朝东",
     "commute_minutes": 30,
     "landlord_contact": "13600136004",
+    "property_fee": 180,
+    "internet_fee": 40,
+    "utility_estimate": 120,
     "created_at": "2026-05-03T01:09:24.589Z",
     "ratings": {
       "rent": 3,

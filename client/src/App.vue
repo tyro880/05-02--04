@@ -126,9 +126,15 @@
         <div class="card-header" :class="{ 'compare-mode': compareMode }">
           <div class="header-top">
             <h2>{{ rental.community_name }}</h2>
-            <div class="price">
-              ¥{{ rental.rent_price }}
-              <span>/月</span>
+            <div class="price real-expense-price">
+              <div class="price-main">
+                <span class="price-label">真实支出</span>
+                <span class="price-value">¥{{ rental.real_monthly_expense }}</span>
+                <span class="price-unit">/月</span>
+              </div>
+              <div class="price-sub" v-if="rental.rent_price !== rental.real_monthly_expense">
+                租金 ¥{{ rental.rent_price }} + 杂费 ¥{{ rental.real_monthly_expense - rental.rent_price }}
+              </div>
             </div>
           </div>
           <div class="card-meta">
@@ -142,6 +148,28 @@
                 <span class="meta-value">{{ rental.composite_score }} 星</span>
               </span>
             </transition>
+          </div>
+          <div class="expense-breakdown" v-if="rental.real_monthly_expense > 0">
+            <div class="expense-item">
+              <span class="expense-label">租金</span>
+              <span class="expense-value">¥{{ rental.rent_price }}</span>
+            </div>
+            <div class="expense-item" v-if="rental.property_fee > 0">
+              <span class="expense-label">物业费</span>
+              <span class="expense-value">¥{{ rental.property_fee }}</span>
+            </div>
+            <div class="expense-item" v-if="rental.internet_fee > 0">
+              <span class="expense-label">网费</span>
+              <span class="expense-value">¥{{ rental.internet_fee }}</span>
+            </div>
+            <div class="expense-item" v-if="rental.utility_estimate > 0">
+              <span class="expense-label">水电</span>
+              <span class="expense-value">¥{{ rental.utility_estimate }}</span>
+            </div>
+            <div class="expense-item" v-if="rental.commute_cost > 0">
+              <span class="expense-label">通勤费</span>
+              <span class="expense-value">¥{{ rental.commute_cost }}</span>
+            </div>
           </div>
         </div>
         <div class="card-body">
@@ -329,6 +357,57 @@
                 />
               </div>
             </div>
+
+            <div class="form-section-header">
+              <h4>💰 其他月费用</h4>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>物业费（元/月）</label>
+                <input
+                  type="number"
+                  v-model.number="form.property_fee"
+                  placeholder="200"
+                  min="0"
+                />
+              </div>
+              <div class="form-group">
+                <label>网费（元/月）</label>
+                <input
+                  type="number"
+                  v-model.number="form.internet_fee"
+                  placeholder="50"
+                  min="0"
+                />
+              </div>
+              <div class="form-group">
+                <label>水电预估（元/月）</label>
+                <input
+                  type="number"
+                  v-model.number="form.utility_estimate"
+                  placeholder="150"
+                  min="0"
+                />
+              </div>
+            </div>
+
+            <div class="form-row" v-if="form.commute_minutes > 0">
+              <div class="form-group full-width">
+                <label class="helper-label">
+                  🚇 通勤费预估：¥{{ calculateCommuteCost(form.commute_minutes) }}/月 
+                  <span class="small-note">（按通勤分钟 × 0.5元计算）</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group full-width">
+                <label class="helper-label total-expense">
+                  💸 预估真实月支出：¥{{ calculateRealMonthlyExpense(form) }}
+                </label>
+              </div>
+            </div>
           </div>
 
           <div class="form-footer">
@@ -376,6 +455,32 @@
               <span class="price-value">¥{{ selectedRentalsList()[1]?.rent_price }}</span>
               <span class="diff-badge" v-if="getPriceDiffBadge(selectedRentalsList()[1]?.rent_price, selectedRentalsList()[0]?.rent_price) !== ''">
                 {{ getPriceDiffBadge(selectedRentalsList()[1]?.rent_price, selectedRentalsList()[0]?.rent_price) }}
+              </span>
+            </div>
+
+            <div class="compare-row-label">真实月支出</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 
+                'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.real_monthly_expense, selectedRentalsList()[1]?.real_monthly_expense, 'rent_price'),
+                'highlight-red': isRealExpenseDiffOver500(selectedRentalsList()[0], selectedRentalsList()[1])
+              }"
+            >
+              <span class="price-value real-expense">¥{{ selectedRentalsList()[0]?.real_monthly_expense }}</span>
+              <span class="diff-badge" v-if="getRealExpenseDiffBadge(selectedRentalsList()[0]?.real_monthly_expense, selectedRentalsList()[1]?.real_monthly_expense) !== ''">
+                {{ getRealExpenseDiffBadge(selectedRentalsList()[0]?.real_monthly_expense, selectedRentalsList()[1]?.real_monthly_expense) }}
+              </span>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 
+                'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.real_monthly_expense, selectedRentalsList()[1]?.real_monthly_expense, 'rent_price'),
+                'highlight-red': isRealExpenseDiffOver500(selectedRentalsList()[0], selectedRentalsList()[1])
+              }"
+            >
+              <span class="price-value real-expense">¥{{ selectedRentalsList()[1]?.real_monthly_expense }}</span>
+              <span class="diff-badge" v-if="getRealExpenseDiffBadge(selectedRentalsList()[1]?.real_monthly_expense, selectedRentalsList()[0]?.real_monthly_expense) !== ''">
+                {{ getRealExpenseDiffBadge(selectedRentalsList()[1]?.real_monthly_expense, selectedRentalsList()[0]?.real_monthly_expense) }}
               </span>
             </div>
 
@@ -709,7 +814,10 @@ const form = ref({
   floor: null,
   orientation: '',
   commute_minutes: null,
-  landlord_contact: ''
+  landlord_contact: '',
+  property_fee: null,
+  internet_fee: null,
+  utility_estimate: null
 });
 
 const toast = ref({
@@ -896,6 +1004,36 @@ const getCommuteDiffBadge = (current, other) => {
   return '';
 };
 
+const isRealExpenseDiffOver500 = (rental1, rental2) => {
+  if (!rental1 || !rental2) return false;
+  const expense1 = rental1.real_monthly_expense || 0;
+  const expense2 = rental2.real_monthly_expense || 0;
+  return Math.abs(expense1 - expense2) > 500;
+};
+
+const getRealExpenseDiffBadge = (current, other) => {
+  if (!current || !other) return '';
+  const diff = current - other;
+  if (diff > 0) return `贵 ¥${diff}`;
+  if (diff < 0) return `便宜 ¥${Math.abs(diff)}`;
+  return '';
+};
+
+const calculateCommuteCost = (commute_minutes) => {
+  if (!commute_minutes || commute_minutes <= 0) return 0;
+  return commute_minutes * 0.5;
+};
+
+const calculateRealMonthlyExpense = (rental) => {
+  if (!rental) return 0;
+  const rent = rental.rent_price || 0;
+  const property = rental.property_fee || 0;
+  const internet = rental.internet_fee || 0;
+  const utility = rental.utility_estimate || 0;
+  const commute = calculateCommuteCost(rental.commute_minutes);
+  return rent + property + internet + utility + commute;
+};
+
 const calculateCompositeScore = (ratings) => {
   if (!ratings) return 0;
   const { rent, area, lighting, commute, quietness } = ratings;
@@ -949,7 +1087,10 @@ const resetForm = () => {
     floor: null,
     orientation: '',
     commute_minutes: null,
-    landlord_contact: ''
+    landlord_contact: '',
+    property_fee: null,
+    internet_fee: null,
+    utility_estimate: null
   };
 };
 
@@ -973,7 +1114,10 @@ const submitForm = async () => {
       floor: form.value.floor || null,
       orientation: form.value.orientation || null,
       commute_minutes: form.value.commute_minutes || null,
-      landlord_contact: form.value.landlord_contact?.trim() || null
+      landlord_contact: form.value.landlord_contact?.trim() || null,
+      property_fee: form.value.property_fee || null,
+      internet_fee: form.value.internet_fee || null,
+      utility_estimate: form.value.utility_estimate || null
     };
 
     const response = await axios.post('/api/rentals', data);

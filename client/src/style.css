@@ -1138,3 +1138,138 @@ body {
 .compare-grid .compare-row-value:nth-child(3n + 3) {
   border-left: 1px solid #e0e0e0;
 }
+
+.form-section-header {
+  margin: 25px 0 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.form-section-header h4 {
+  font-size: 1rem;
+  color: #667eea;
+  margin: 0;
+}
+
+.form-row .form-group.full-width {
+  grid-column: span 2;
+}
+
+.helper-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 0 !important;
+}
+
+.helper-label.total-expense {
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  font-weight: 600;
+  color: #e65100;
+  font-size: 1.1rem;
+}
+
+.small-note {
+  font-size: 0.8rem;
+  color: #888;
+  font-weight: 400;
+}
+
+.real-expense-price {
+  text-align: right;
+}
+
+.real-expense-price .price-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.real-expense-price .price-label {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+.real-expense-price .price-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.real-expense-price .price-unit {
+  font-size: 0.9rem;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.real-expense-price .price-sub {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.expense-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.expense-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  font-size: 0.8rem;
+}
+
+.expense-label {
+  opacity: 0.85;
+}
+
+.expense-value {
+  font-weight: 600;
+}
+
+.compare-row-value.highlight-red {
+  background: #ffebee !important;
+  animation: pulse-red 2s infinite;
+}
+
+.compare-row-value.highlight-red .price-value {
+  color: #c62828 !important;
+  font-size: 1.4rem;
+}
+
+.compare-row-value.highlight-red .diff-badge {
+  background: #c62828 !important;
+  color: white !important;
+}
+
+@keyframes pulse-red {
+  0%, 100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: inset 0 0 0 2px rgba(198, 40, 40, 0.3);
+  }
+}
+
+.price-value.real-expense {
+  color: #e65100;
+}
+
+.compare-row-value.highlight-diff .price-value.real-expense {
+  color: #c62828;
+}

@@ -12,6 +12,21 @@ app.use(express.json());
 
 const dataPath = path.join(__dirname, 'data.json');
 
+const calculateCommuteCost = (commute_minutes) => {
+  if (!commute_minutes || commute_minutes <= 0) return 0;
+  return commute_minutes * 0.5;
+};
+
+const calculateRealMonthlyExpense = (rental) => {
+  const { rent_price, property_fee, internet_fee, utility_estimate, commute_minutes } = rental;
+  const rent = rent_price || 0;
+  const property = property_fee || 0;
+  const internet = internet_fee || 0;
+  const utility = utility_estimate || 0;
+  const commute = calculateCommuteCost(commute_minutes);
+  return rent + property + internet + utility + commute;
+};
+
 const mockData = [
   {
     id: uuidv4(),
@@ -22,6 +37,9 @@ const mockData = [
     orientation: '朝南',
     commute_minutes: 25,
     landlord_contact: '13800138001',
+    property_fee: 200,
+    internet_fee: 50,
+    utility_estimate: 150,
     created_at: new Date().toISOString(),
     ratings: {
       rent: 4,
@@ -41,6 +59,9 @@ const mockData = [
     orientation: '朝北',
     commute_minutes: 18,
     landlord_contact: '13900139002',
+    property_fee: 250,
+    internet_fee: 60,
+    utility_estimate: 180,
     created_at: new Date().toISOString(),
     ratings: {
       rent: 3,
@@ -60,6 +81,9 @@ const mockData = [
     orientation: '南北通透',
     commute_minutes: 10,
     landlord_contact: '13700137003',
+    property_fee: 300,
+    internet_fee: 80,
+    utility_estimate: 200,
     created_at: new Date().toISOString(),
     ratings: {
       rent: 2,
@@ -79,6 +103,9 @@ const mockData = [
     orientation: '朝东',
     commute_minutes: 30,
     landlord_contact: '13600136004',
+    property_fee: 180,
+    internet_fee: 40,
+    utility_estimate: 120,
     created_at: new Date().toISOString(),
     ratings: {
       rent: 3,
@@ -163,13 +190,17 @@ app.get('/api/rentals', (req, res) => {
       const composite_score = calculateCompositeScore(rental.ratings);
       const is_perfect_match = checkPerfectMatch(rental, filters);
       const is_over_budget = filters.max_rent && rental.rent_price > filters.max_rent;
+      const real_monthly_expense = calculateRealMonthlyExpense(rental);
+      const commute_cost = calculateCommuteCost(rental.commute_minutes);
       
       return {
         ...rental,
         value_index: Number(value_index.toFixed(2)),
         composite_score: Number(composite_score.toFixed(1)),
         is_perfect_match,
-        is_over_budget
+        is_over_budget,
+        real_monthly_expense,
+        commute_cost
       };
     });
 
@@ -218,7 +249,10 @@ app.post('/api/rentals', (req, res) => {
       floor,
       orientation,
       commute_minutes,
-      landlord_contact
+      landlord_contact,
+      property_fee,
+      internet_fee,
+      utility_estimate
     } = req.body;
 
     if (!community_name || !rent_price || !area) {
@@ -234,6 +268,9 @@ app.post('/api/rentals', (req, res) => {
       orientation: orientation || null,
       commute_minutes: commute_minutes ? Number(commute_minutes) : null,
       landlord_contact: landlord_contact || null,
+      property_fee: property_fee ? Number(property_fee) : null,
+      internet_fee: internet_fee ? Number(internet_fee) : null,
+      utility_estimate: utility_estimate ? Number(utility_estimate) : null,
       created_at: new Date().toISOString(),
       ratings: {
         rent: 0,

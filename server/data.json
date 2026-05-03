@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bdb14d22-8e9c-4418-b21c-08758d3d6a56",
+    "community_name": "紫金家园",
+    "rent_price": 1800,
+    "area": 50,
+    "floor": 8,
+    "orientation": "朝北",
+    "commute_minutes": 89,
+    "landlord_contact": "16723444456",
+    "created_at": "2026-05-03T01:17:16.998Z",
+    "ratings": {
+      "rent": 0,
+      "area": 0,
+      "lighting": 0,
+      "commute": 0,
+      "quietness": 0
+    }
+  },
+  {
+    "id": "a2baca04-b8b4-4844-bba5-bf26181bce60",
+    "community_name": "阳光花园",
+    "rent_price": 3500,
+    "area": 75.5,
+    "floor": 12,
+    "orientation": "朝南",
+    "commute_minutes": 25,
+    "landlord_contact": "13800138001",
+    "created_at": "2026-05-03T01:09:24.589Z",
+    "ratings": {
+      "rent": 4,
+      "area": 3,
+      "lighting": 5,
+      "commute": 3,
+      "quietness": 4
+    }
+  },
+  {
+    "id": "424f5622-280d-4990-ba95-3b89c1dfce3d",
+    "community_name": "星河湾小区",
+    "rent_price": 4200,
+    "area": 90,
+    "floor": 8,
+    "orientation": "朝北",
+    "commute_minutes": 18,
+    "landlord_contact": "13900139002",
+    "created_at": "2026-05-03T01:09:24.589Z",
+    "ratings": {
+      "rent": 3,
+      "area": 4,
+      "lighting": 2,
+      "commute": 4,
+      "quietness": 3
+    }
+  },
+  {
+    "id": "cb9eb751-29e6-4ef3-8e37-5cb07fe021a5",
+    "community_name": "东方明珠",
+    "rent_price": 5000,
+    "area": 110,
+    "floor": 20,
+    "orientation": "南北通透",
+    "commute_minutes": 10,
+    "landlord_contact": "13700137003",
+    "created_at": "2026-05-03T01:09:24.589Z",
+    "ratings": {
+      "rent": 2,
+      "area": 5,
+      "lighting": 5,
+      "commute": 5,
+      "quietness": 4
+    }
+  },
+  {
+    "id": "05c2b02e-8adb-449e-9901-a8f30672b6aa",
+    "community_name": "恒大名都",
+    "rent_price": 3800,
+    "area": 85.5,
+    "floor": 15,
+    "orientation": "朝东",
+    "commute_minutes": 30,
+    "landlord_contact": "13600136004",
+    "created_at": "2026-05-03T01:09:24.589Z",
+    "ratings": {
+      "rent": 3,
+      "area": 4,
+      "lighting": 4,
+      "commute": 2,
+      "quietness": 5
+    }
+  }
+]

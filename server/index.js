@@ -170,6 +170,12 @@ app.get('/api/rentals', (req, res) => {
     });
 
     const sorted = [...processed].sort((a, b) => {
+      if (a.is_perfect_match && !b.is_perfect_match) return -1;
+      if (!a.is_perfect_match && b.is_perfect_match) return 1;
+      
+      if (a.is_over_budget && !b.is_over_budget) return 1;
+      if (!a.is_over_budget && b.is_over_budget) return -1;
+      
       let comparison = 0;
       
       if (sort_by === 'value_index') {
@@ -187,17 +193,9 @@ app.get('/api/rentals', (req, res) => {
       return sort_order === 'asc' ? comparison : -comparison;
     });
 
-    const finalSorted = sorted.sort((a, b) => {
-      if (a.is_perfect_match && !b.is_perfect_match) return -1;
-      if (!a.is_perfect_match && b.is_perfect_match) return 1;
-      if (a.is_over_budget && !b.is_over_budget) return 1;
-      if (!a.is_over_budget && b.is_over_budget) return -1;
-      return 0;
-    });
-
     res.json({ 
       success: true, 
-      data: finalSorted,
+      data: sorted,
       filters_applied: filters,
       sort_by,
       sort_order

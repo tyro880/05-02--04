@@ -136,10 +136,12 @@
               <span class="meta-label">性价比</span>
               <span class="meta-value highlight">{{ rental.value_index }}</span>
             </span>
-            <span class="meta-item" v-if="rental.composite_score > 0">
-              <span class="meta-label">综合评分</span>
-              <span class="meta-value">{{ rental.composite_score }} 星</span>
-            </span>
+            <transition name="fade-scale">
+              <span class="meta-item composite-score-item" v-show="rental.composite_score > 0">
+                <span class="meta-label">综合评分</span>
+                <span class="meta-value">{{ rental.composite_score }} 星</span>
+              </span>
+            </transition>
           </div>
         </div>
         <div class="card-body">
@@ -894,31 +896,48 @@ const getCommuteDiffBadge = (current, other) => {
   return '';
 };
 
+const calculateCompositeScore = (ratings) => {
+  if (!ratings) return 0;
+  const { rent, area, lighting, commute, quietness } = ratings;
+  const values = [rent, area, lighting, commute, quietness].filter(v => v > 0);
+  if (values.length === 0) return 0;
+  return Number((values.reduce((sum, val) => sum + val, 0) / values.length).toFixed(1));
+};
+
 const updateRating = async (rentalId, category, stars) => {
+  const rental = rentals.value.find(r => r.id === rentalId);
+  if (!rental) return;
+
+  const currentRating = rental.ratings?.[category] || 0;
+  const newRating = currentRating === stars ? 0 : stars;
+
+  const newRatings = {
+    rent: rental.ratings?.rent || 0,
+    area: rental.ratings?.area || 0,
+    lighting: rental.ratings?.lighting || 0,
+    commute: rental.ratings?.commute || 0,
+    quietness: rental.ratings?.quietness || 0,
+    [category]: newRating
+  };
+
+  const oldRatings = { ...rental.ratings };
+  const oldCompositeScore = rental.composite_score;
+
+  rental.ratings = newRatings;
+  rental.composite_score = calculateCompositeScore(newRatings);
+  rentals.value = [...rentals.value];
+
   try {
-    const rental = rentals.value.find(r => r.id === rentalId);
-    if (!rental) return;
-
-    const currentRating = rental.ratings?.[category] || 0;
-    const newRating = currentRating === stars ? 0 : stars;
-
-    const ratings = {
-      rent: rental.ratings?.rent || 0,
-      area: rental.ratings?.area || 0,
-      lighting: rental.ratings?.lighting || 0,
-      commute: rental.ratings?.commute || 0,
-      quietness: rental.ratings?.quietness || 0,
-      [category]: newRating
-    };
-
-    const response = await axios.put(`/api/rentals/${rentalId}/ratings`, ratings);
-    if (response.data.success) {
-      showToast('评分更新成功！', 'success');
-      fetchRentals();
+    const response = await axios.put(`/api/rentals/${rentalId}/ratings`, newRatings);
+    if (!response.data.success) {
+      throw new Error('服务器返回失败');
     }
   } catch (error) {
     console.error('更新评分失败:', error);
-    showToast('更新评分失败，请稍后重试', 'error');
+    rental.ratings = oldRatings;
+    rental.composite_score = oldCompositeScore;
+    rentals.value = [...rentals.value];
+    showToast('评分保存失败，请稍后重试', 'error');
   }
 };
 

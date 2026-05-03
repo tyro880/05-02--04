@@ -190,13 +190,14 @@ body {
 
 .checkbox-wrapper {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 10px;
+  left: 10px;
   z-index: 20;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
 }
 
 .card-checkbox {
@@ -208,67 +209,53 @@ body {
 }
 
 .checkmark {
-  width: 26px;
-  height: 26px;
-  background: rgba(255, 255, 255, 0.95);
-  border: 2px solid #e0e0e0;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(200, 200, 200, 0.5);
   border-radius: 8px;
   position: relative;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(4px);
 }
 
 .checkbox-wrapper:hover .checkmark {
-  border-color: #667eea;
+  border-color: rgba(102, 126, 234, 0.7);
+  background: rgba(255, 255, 255, 1);
   transform: scale(1.05);
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
 .card-checkbox:checked ~ .checkmark {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-color: #667eea;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  background: rgba(227, 242, 253, 0.95);
+  border-color: #2196f3;
+  box-shadow: 0 2px 10px rgba(33, 150, 243, 0.2);
 }
 
 .checkmark::after {
   content: '';
   position: absolute;
-  display: none;
-  left: 8px;
+  opacity: 0;
+  left: 9px;
   top: 4px;
   width: 7px;
-  height: 13px;
-  border: solid white;
+  height: 14px;
+  border: solid #1976d2;
   border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
+  transform: rotate(45deg) scale(0.5);
   transition: all 0.3s ease;
 }
 
 .card-checkbox:checked ~ .checkmark::after {
-  display: block;
-  animation: checkmarkPop 0.3s ease-out;
-}
-
-@keyframes checkmarkPop {
-  0% {
-    transform: rotate(45deg) scale(0.5);
-    opacity: 0;
-  }
-  50% {
-    transform: rotate(45deg) scale(1.2);
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(45deg) scale(1);
-    opacity: 1;
-  }
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
 }
 
 .card-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 20px;
   color: white;
+  position: relative;
 }
 
 .header-top {
@@ -276,6 +263,7 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 10px;
+  padding-left: 32px;
 }
 
 .card-header h2 {
@@ -405,13 +393,14 @@ body {
 .star {
   font-size: 1.2rem;
   cursor: pointer;
-  color: #ddd;
-  transition: all 0.3s ease;
+  color: #e0e0e0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   user-select: none;
   position: relative;
   display: inline-block;
   transform-origin: center;
   text-shadow: none;
+  line-height: 1;
 }
 
 .star::before {
@@ -421,19 +410,19 @@ body {
   left: 0;
   color: #ffc107;
   opacity: 0;
-  transition: opacity 0.3s ease;
-  text-shadow: 0 0 6px rgba(255, 193, 7, 0.3);
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-shadow: 0 0 8px rgba(255, 193, 7, 0.4);
 }
 
 .star:hover {
   transform: scale(1.1);
-  color: #ffd54f;
-  text-shadow: 0 0 6px rgba(255, 213, 79, 0.4);
+  color: #ffe082;
+  text-shadow: 0 0 8px rgba(255, 224, 130, 0.5);
   z-index: 1;
 }
 
 .star.active {
-  color: #ddd;
+  color: #e0e0e0;
 }
 
 .star.active::before {
@@ -445,15 +434,15 @@ body {
 }
 
 .star.active:hover::before {
-  text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+  text-shadow: 0 0 12px rgba(255, 193, 7, 0.6);
 }
 
 .star-rating:hover .star {
-  color: #ffd54f;
+  color: #ffe082;
 }
 
 .star-rating:hover .star.active {
-  color: #ddd;
+  color: #e0e0e0;
 }
 
 .star-rating:hover .star.active::before {
@@ -461,13 +450,21 @@ body {
 }
 
 .star-rating:hover .star:hover ~ .star {
-  color: #ddd;
+  color: #e0e0e0;
   transform: scale(1);
   text-shadow: none;
 }
 
 .star-rating:hover .star:hover ~ .star.active::before {
   opacity: 0;
+}
+
+.star-rating:not(:hover) .star.active {
+  color: #e0e0e0;
+}
+
+.star-rating:not(:hover) .star.active::before {
+  opacity: 1;
 }
 
 .modal-overlay {

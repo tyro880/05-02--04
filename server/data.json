@@ -29,7 +29,7 @@
     "created_at": "2026-05-03T01:09:24.589Z",
     "ratings": {
       "rent": 4,
-      "area": 1,
+      "area": 3,
       "lighting": 5,
       "commute": 3,
       "quietness": 4
@@ -48,8 +48,8 @@
     "ratings": {
       "rent": 3,
       "area": 4,
-      "lighting": 2,
-      "commute": 4,
+      "lighting": 4,
+      "commute": 5,
       "quietness": 3
     }
   },
@@ -64,8 +64,8 @@
     "landlord_contact": "13700137003",
     "created_at": "2026-05-03T01:09:24.589Z",
     "ratings": {
-      "rent": 3,
-      "area": 4,
+      "rent": 0,
+      "area": 5,
       "lighting": 3,
       "commute": 5,
       "quietness": 4

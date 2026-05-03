@@ -10,8 +10,8 @@
     "landlord_contact": "16723444456",
     "created_at": "2026-05-03T01:17:16.998Z",
     "ratings": {
-      "rent": 0,
-      "area": 0,
+      "rent": 4,
+      "area": 4,
       "lighting": 0,
       "commute": 0,
       "quietness": 0
@@ -30,7 +30,7 @@
     "ratings": {
       "rent": 4,
       "area": 1,
-      "lighting": 3,
+      "lighting": 5,
       "commute": 3,
       "quietness": 4
     }

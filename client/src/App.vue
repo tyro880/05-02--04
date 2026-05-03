@@ -101,9 +101,20 @@
         :key="rental.id"
         :class="{
           'perfect-match': rental.is_perfect_match,
-          'over-budget': rental.is_over_budget
+          'over-budget': rental.is_over_budget,
+          'selected': selectedRentals.value.has(rental.id)
         }"
       >
+        <label class="checkbox-wrapper">
+          <input 
+            type="checkbox" 
+            class="card-checkbox"
+            :checked="selectedRentals.value.has(rental.id)"
+            @change="toggleSelection(rental.id)"
+            @click.stop
+          />
+          <span class="checkmark"></span>
+        </label>
         <div class="card-header">
           <div class="header-top">
             <h2>{{ rental.community_name }}</h2>
@@ -316,6 +327,297 @@
       </div>
     </div>
 
+    <div class="compare-modal-overlay" v-if="showCompareModal" @click.self="closeCompareModal">
+      <div class="compare-modal-content">
+        <div class="compare-modal-header">
+          <h3>⚖️ 房源对比</h3>
+          <button class="btn-close" @click="closeCompareModal">&times;</button>
+        </div>
+        <div class="compare-modal-body">
+          <div class="compare-grid" v-if="selectedRentalsList().length === 2">
+            <div class="compare-column-header"></div>
+            <div class="compare-column-header">
+              <h4>{{ selectedRentalsList()[0]?.community_name }}</h4>
+            </div>
+            <div class="compare-column-header">
+              <h4>{{ selectedRentalsList()[1]?.community_name }}</h4>
+            </div>
+
+            <div class="compare-row-label">月租金</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.rent_price, selectedRentalsList()[1]?.rent_price, 'rent_price') }"
+            >
+              <span class="price-value">¥{{ selectedRentalsList()[0]?.rent_price }}</span>
+              <span class="diff-badge" v-if="getPriceDiffBadge(selectedRentalsList()[0]?.rent_price, selectedRentalsList()[1]?.rent_price) !== ''">
+                {{ getPriceDiffBadge(selectedRentalsList()[0]?.rent_price, selectedRentalsList()[1]?.rent_price) }}
+              </span>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.rent_price, selectedRentalsList()[1]?.rent_price, 'rent_price') }"
+            >
+              <span class="price-value">¥{{ selectedRentalsList()[1]?.rent_price }}</span>
+              <span class="diff-badge" v-if="getPriceDiffBadge(selectedRentalsList()[1]?.rent_price, selectedRentalsList()[0]?.rent_price) !== ''">
+                {{ getPriceDiffBadge(selectedRentalsList()[1]?.rent_price, selectedRentalsList()[0]?.rent_price) }}
+              </span>
+            </div>
+
+            <div class="compare-row-label">面积</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.area, selectedRentalsList()[1]?.area, 'area') }"
+            >
+              <span>{{ selectedRentalsList()[0]?.area }} ㎡</span>
+              <span class="diff-badge" v-if="getAreaDiffBadge(selectedRentalsList()[0]?.area, selectedRentalsList()[1]?.area) !== ''">
+                {{ getAreaDiffBadge(selectedRentalsList()[0]?.area, selectedRentalsList()[1]?.area) }}
+              </span>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.area, selectedRentalsList()[1]?.area, 'area') }"
+            >
+              <span>{{ selectedRentalsList()[1]?.area }} ㎡</span>
+              <span class="diff-badge" v-if="getAreaDiffBadge(selectedRentalsList()[1]?.area, selectedRentalsList()[0]?.area) !== ''">
+                {{ getAreaDiffBadge(selectedRentalsList()[1]?.area, selectedRentalsList()[0]?.area) }}
+              </span>
+            </div>
+
+            <div class="compare-row-label">楼层</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.floor, selectedRentalsList()[1]?.floor, 'floor') }"
+            >
+              <span>{{ selectedRentalsList()[0]?.floor || '-' }} 层</span>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.floor, selectedRentalsList()[1]?.floor, 'floor') }"
+            >
+              <span>{{ selectedRentalsList()[1]?.floor || '-' }} 层</span>
+            </div>
+
+            <div class="compare-row-label">朝向</div>
+            <div class="compare-row-value">
+              <span>{{ selectedRentalsList()[0]?.orientation || '-' }}</span>
+            </div>
+            <div class="compare-row-value">
+              <span>{{ selectedRentalsList()[1]?.orientation || '-' }}</span>
+            </div>
+
+            <div class="compare-row-label">通勤时间</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.commute_minutes, selectedRentalsList()[1]?.commute_minutes, 'commute_minutes') }"
+            >
+              <span>{{ selectedRentalsList()[0]?.commute_minutes || '-' }} 分钟</span>
+              <span class="diff-badge" v-if="getCommuteDiffBadge(selectedRentalsList()[0]?.commute_minutes, selectedRentalsList()[1]?.commute_minutes) !== ''">
+                {{ getCommuteDiffBadge(selectedRentalsList()[0]?.commute_minutes, selectedRentalsList()[1]?.commute_minutes) }}
+              </span>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.commute_minutes, selectedRentalsList()[1]?.commute_minutes, 'commute_minutes') }"
+            >
+              <span>{{ selectedRentalsList()[1]?.commute_minutes || '-' }} 分钟</span>
+              <span class="diff-badge" v-if="getCommuteDiffBadge(selectedRentalsList()[1]?.commute_minutes, selectedRentalsList()[0]?.commute_minutes) !== ''">
+                {{ getCommuteDiffBadge(selectedRentalsList()[1]?.commute_minutes, selectedRentalsList()[0]?.commute_minutes) }}
+              </span>
+            </div>
+
+            <div class="compare-section-divider"></div>
+            <div class="compare-section-divider">综合评分</div>
+            <div class="compare-section-divider">综合评分</div>
+
+            <div class="compare-row-label">性价比</div>
+            <div class="compare-row-value">
+              <span class="highlight-value">{{ selectedRentalsList()[0]?.value_index }}</span>
+            </div>
+            <div class="compare-row-value">
+              <span class="highlight-value">{{ selectedRentalsList()[1]?.value_index }}</span>
+            </div>
+
+            <div class="compare-row-label">综合得分</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.composite_score, selectedRentalsList()[1]?.composite_score, 'composite_score') }"
+            >
+              <span class="score-value">{{ selectedRentalsList()[0]?.composite_score || 0 }} 星</span>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.composite_score, selectedRentalsList()[1]?.composite_score, 'composite_score') }"
+            >
+              <span class="score-value">{{ selectedRentalsList()[1]?.composite_score || 0 }} 星</span>
+            </div>
+
+            <div class="compare-section-divider"></div>
+            <div class="compare-section-divider">各维度评分</div>
+            <div class="compare-section-divider">各维度评分</div>
+
+            <div class="compare-row-label">租金评分</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.rent, selectedRentalsList()[1]?.ratings?.rent, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[0]?.ratings?.rent || 0) }"
+                >★</span>
+              </div>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.rent, selectedRentalsList()[1]?.ratings?.rent, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[1]?.ratings?.rent || 0) }"
+                >★</span>
+              </div>
+            </div>
+
+            <div class="compare-row-label">面积评分</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.area, selectedRentalsList()[1]?.ratings?.area, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[0]?.ratings?.area || 0) }"
+                >★</span>
+              </div>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.area, selectedRentalsList()[1]?.ratings?.area, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[1]?.ratings?.area || 0) }"
+                >★</span>
+              </div>
+            </div>
+
+            <div class="compare-row-label">采光评分</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.lighting, selectedRentalsList()[1]?.ratings?.lighting, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[0]?.ratings?.lighting || 0) }"
+                >★</span>
+              </div>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.lighting, selectedRentalsList()[1]?.ratings?.lighting, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[1]?.ratings?.lighting || 0) }"
+                >★</span>
+              </div>
+            </div>
+
+            <div class="compare-row-label">通勤评分</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.commute, selectedRentalsList()[1]?.ratings?.commute, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[0]?.ratings?.commute || 0) }"
+                >★</span>
+              </div>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.commute, selectedRentalsList()[1]?.ratings?.commute, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[1]?.ratings?.commute || 0) }"
+                >★</span>
+              </div>
+            </div>
+
+            <div class="compare-row-label">安静评分</div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.quietness, selectedRentalsList()[1]?.ratings?.quietness, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[0]?.ratings?.quietness || 0) }"
+                >★</span>
+              </div>
+            </div>
+            <div 
+              class="compare-row-value"
+              :class="{ 'highlight-diff': isValueSignificantlyDifferent(selectedRentalsList()[0]?.ratings?.quietness, selectedRentalsList()[1]?.ratings?.quietness, 'rating') }"
+            >
+              <div class="mini-star-rating">
+                <span 
+                  v-for="i in 5" 
+                  :key="i"
+                  class="mini-star"
+                  :class="{ active: i <= (selectedRentalsList()[1]?.ratings?.quietness || 0) }"
+                >★</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="selectedRentals.size > 0" class="compare-bar">
+      <div class="compare-info">
+        <span>已选择 <strong>{{ selectedRentals.size }}</strong> 个房源</span>
+        <span v-if="selectedRentals.size < 2" class="compare-hint">（请再选择 {{ 2 - selectedRentals.size }} 个进行对比）</span>
+      </div>
+      <div class="compare-actions">
+        <button class="btn-clear" @click="clearSelection">
+          清除选择
+        </button>
+        <button 
+          class="btn-compare" 
+          :disabled="selectedRentals.size !== 2"
+          @click="openCompareModal"
+        >
+          ⚖️ 对比
+        </button>
+      </div>
+    </div>
+
     <div v-if="toast.show" :class="['toast', toast.type]">
       {{ toast.message }}
     </div>
@@ -330,6 +632,8 @@ const rentals = ref([]);
 const loading = ref(true);
 const showModal = ref(false);
 const submitting = ref(false);
+const selectedRentals = ref(new Set());
+const showCompareModal = ref(false);
 
 const filters = ref({
   max_rent: null,
@@ -409,6 +713,93 @@ const resetFilters = () => {
   sortBy.value = 'value_index';
   sortOrder.value = 'desc';
   fetchRentals();
+};
+
+const toggleSelection = (rentalId) => {
+  if (selectedRentals.value.has(rentalId)) {
+    selectedRentals.value.delete(rentalId);
+  } else {
+    if (selectedRentals.value.size >= 2) {
+      showToast('最多只能选择2个房源进行对比', 'error');
+      return;
+    }
+    selectedRentals.value.add(rentalId);
+  }
+  selectedRentals.value = new Set(selectedRentals.value);
+};
+
+const clearSelection = () => {
+  selectedRentals.value.clear();
+  selectedRentals.value = new Set();
+};
+
+const selectedRentalsList = () => {
+  return rentals.value.filter(r => selectedRentals.value.has(r.id));
+};
+
+const openCompareModal = () => {
+  if (selectedRentals.value.size === 2) {
+    showCompareModal.value = true;
+  }
+};
+
+const closeCompareModal = () => {
+  showCompareModal.value = false;
+};
+
+const isValueSignificantlyDifferent = (val1, val2, type) => {
+  if (val1 === null || val1 === undefined || val2 === null || val2 === undefined) {
+    return false;
+  }
+  const num1 = Number(val1) || 0;
+  const num2 = Number(val2) || 0;
+  if (num1 === 0 && num2 === 0) return false;
+  if (num1 === 0 || num2 === 0) return true;
+  
+  const diff = Math.abs(num1 - num2);
+  const avg = (num1 + num2) / 2;
+  const percentageDiff = (diff / avg) * 100;
+  
+  switch (type) {
+    case 'rent_price':
+      return percentageDiff >= 15 || diff >= 500;
+    case 'area':
+      return percentageDiff >= 20 || diff >= 15;
+    case 'commute_minutes':
+      return percentageDiff >= 25 || diff >= 10;
+    case 'floor':
+      return Math.abs(num1 - num2) >= 10;
+    case 'composite_score':
+      return Math.abs(num1 - num2) >= 1;
+    case 'rating':
+      return Math.abs(num1 - num2) >= 2;
+    default:
+      return percentageDiff >= 20;
+  }
+};
+
+const getPriceDiffBadge = (current, other) => {
+  if (!current || !other) return '';
+  const diff = current - other;
+  if (diff > 0) return `贵 ¥${diff}`;
+  if (diff < 0) return `便宜 ¥${Math.abs(diff)}`;
+  return '';
+};
+
+const getAreaDiffBadge = (current, other) => {
+  if (!current || !other) return '';
+  const diff = current - other;
+  if (diff > 0) return `大 ${diff.toFixed(1)}㎡`;
+  if (diff < 0) return `小 ${Math.abs(diff).toFixed(1)}㎡`;
+  return '';
+};
+
+const getCommuteDiffBadge = (current, other) => {
+  if (!current || !other) return '';
+  const diff = current - other;
+  if (diff > 0) return `远 ${diff} 分钟`;
+  if (diff < 0) return `近 ${Math.abs(diff)} 分钟`;
+  return '';
 };
 
 const updateRating = async (rentalId, category, stars) => {
